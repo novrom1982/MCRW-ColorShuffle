@@ -104,3 +104,14 @@ help:
   - "<yellow>/cs toggle <арена></yellow> <gray>— включить/отключить арену</gray>"
   - "<yellow>/cs delete <арена></yellow> <gray>— удалить арену</gray>"
   - "<yellow>/cs reload</yellow> <gray>— перезагрузить конфиги</gray>"
+  - "<yellow>/cs setholo</yellow> <gray>— установить голограмму Топ-10</gray>"
+  - "<yellow>/cs delholo</yellow> <gray>— удалить голограмму Топ-10</gray>"
+
+hologram:
+  header: "<gradient:#ff55ff:#55ffff><bold>★ ТОП-10 COLOR SHUFFLE ★</bold></gradient>"
+  entry: "<gold>#{rank}</gold> <yellow>{player}</yellow> <gray>— Побед: <green>{wins}</green> <dark_gray>(</dark_gray><aqua>{rounds} р.</aqua><dark_gray>)</dark_gray></gray>"
+  empty: "<gray>Пока нет сыгранных матчей</gray>"
+  footer: "<dark_gray>Обновляется после каждой игры</dark_gray>"
+  set: "<green>Голограмма Топ-10 установлена в вашей позиции!</green>"
+  removed: "<yellow>Голограмма Топ-10 удалена.</yellow>"
+  not-found: "<red>Голограмма не установлена или плагин DecentHolograms не найден.</red>"
