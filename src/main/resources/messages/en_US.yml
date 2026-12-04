@@ -47,6 +47,8 @@ game:
   item-reward: "<green>For surviving all rounds, you received: <aqua>{amount}x {item}</aqua>!</green>"
   champion-global: "<gold><bold>★ COLOR SHUFFLE CHAMPION! ★</bold></gold> <yellow>{player}</yellow> survived all <aqua>{max_rounds}</aqua> rounds on arena <light_purple>{arena}</light_purple>!"
   winners-multiple: "<gold><bold>★ COLOR SHUFFLE CHAMPIONS! ★</bold></gold> All <yellow>{max_rounds}</yellow> rounds on arena <light_purple>{arena}</light_purple> survived! Winners: <aqua>{players}</aqua>!"
+  command-blocked: "<red>This command is disabled during a match! Use <yellow>/csh leave</yellow> to exit.</red>"
+  teleport-blocked: "<red>Teleporting into an active arena or to a player in a match is disabled!</red>"
 
 bossbar:
   waiting: "<yellow>Waiting for players ({count}/{min})...</yellow>"

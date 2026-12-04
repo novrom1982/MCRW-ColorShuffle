@@ -8,16 +8,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.*;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 import ru.mcrealworld.colorshuffle.MCRWColorShuffle;
+import ru.mcrealworld.colorshuffle.arena.Arena;
 import ru.mcrealworld.colorshuffle.arena.ArenaState;
 import ru.mcrealworld.colorshuffle.game.GameSession;
+
+import java.util.List;
 
 public class GameListener implements Listener {
 
@@ -139,6 +139,50 @@ public class GameListener implements Listener {
         GameSession session = plugin.getArenaManager().getPlayerSession(event.getPlayer().getUniqueId());
         if (session != null) {
             session.removePlayer(event.getPlayer(), false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCommandPreprocess(PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPermission("colorshuffle.admin")) return;
+
+        GameSession session = plugin.getArenaManager().getPlayerSession(player.getUniqueId());
+        if (session == null) return;
+
+        String rawMsg = event.getMessage().trim().toLowerCase();
+        List<String> allowed = plugin.getConfig().getStringList("game.allowed-commands");
+        for (String cmd : allowed) {
+            String norm = cmd.trim().toLowerCase();
+            if (rawMsg.equals(norm) || rawMsg.startsWith(norm + " ")) {
+                return;
+            }
+        }
+
+        event.setCancelled(true);
+        plugin.getMessageManager().send(player, "game.command-blocked");
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerTeleport(PlayerTeleportEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPermission("colorshuffle.admin")) return;
+
+        // 1. Запрещаем участнику матча телепортироваться куда-либо через команды (/tp, /home, /spawn и т.д.)
+        GameSession playerSession = plugin.getArenaManager().getPlayerSession(player.getUniqueId());
+        if (playerSession != null && event.getCause() == PlayerTeleportEvent.TeleportCause.COMMAND) {
+            event.setCancelled(true);
+            plugin.getMessageManager().send(player, "game.command-blocked");
+            return;
+        }
+
+        // 2. Запрещаем посторонним игрокам телепортироваться в лобби ожидания и на арену, если там есть игроки
+        if (playerSession == null && event.getTo() != null) {
+            Arena targetArena = plugin.getArenaManager().getArenaAtLocation(event.getTo());
+            if (targetArena != null && targetArena.getActiveSession() != null) {
+                event.setCancelled(true);
+                plugin.getMessageManager().send(player, "game.teleport-blocked");
+            }
         }
     }
 }

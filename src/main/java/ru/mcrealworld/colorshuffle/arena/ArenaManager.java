@@ -156,12 +156,21 @@ public class ArenaManager {
 
     public Arena getArenaAtLocation(Location loc) {
         for (Arena arena : arenas.values()) {
-            if (arena.isInsideArenaRegion(loc, 1)) {
+            if (arena.isInsideArenaRegion(loc, 5) || isNearLobby(arena, loc, 6)) {
                 return arena;
             }
         }
         return null;
     }
+
+    private boolean isNearLobby(Arena arena, Location loc, double radius) {
+        Location lobby = arena.getLobbyLocation();
+        if (lobby == null || lobby.getWorld() == null || !lobby.getWorld().equals(loc.getWorld())) {
+            return false;
+        }
+        return lobby.distanceSquared(loc) <= radius * radius;
+    }
+
     public Arena generateArena(String name, Player creator, int size, FloorMode mode) {
         Location center = creator.getLocation().getBlock().getLocation();
         World world = center.getWorld();

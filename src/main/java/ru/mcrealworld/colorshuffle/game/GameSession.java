@@ -433,19 +433,18 @@ public class GameSession {
         Set<UUID> all = new HashSet<>(snapshots.keySet());
         for (UUID uuid : all) {
             Player p = Bukkit.getPlayer(uuid);
-            if (p != null) {
+            PlayerSnapshot snap = snapshots.remove(uuid);
+            if (p != null && snap != null) {
                 p.hideBossBar(bossBar);
-                PlayerSnapshot snap = snapshots.get(uuid);
-                if (snap != null) {
-                    snap.restore(p, null);
-                    if (fullClearWinners.contains(uuid)) {
-                        giveCompletionItemReward(p);
-                    }
+                snap.restore(p, null);
+                if (fullClearWinners.contains(uuid)) {
+                    giveCompletionItemReward(p);
                 }
             }
         }
         cleanupSession();
     }
+
 
     public void forceStop() {
         cancelTask();

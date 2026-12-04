@@ -32,6 +32,13 @@ game:
   max-rounds: 20
   # Размер цветовых плиток на полу (1 = случайные 1x1, 2 = квадраты 2x2, 3 = 3x3)
   tile-size: 2
+  # Команды, которые разрешено вводить игрокам во время участия в игре (остальные блокируются)
+  allowed-commands:
+    - /csh leave
+    - /colorshuffle leave
+    - /shuffle leave
+    - /msg
+    - /r
 
 # Бонусы (Power-ups), появляющиеся на танцполе
 powerups:

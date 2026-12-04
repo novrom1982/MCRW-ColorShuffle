@@ -47,6 +47,8 @@ game:
   item-reward: "<green>За полное прохождение всех раундов вы получили: <aqua>{amount}x {item}</aqua>!</green>"
   champion-global: "<gold><bold>★ ЧЕМПИОН COLOR SHUFFLE! ★</bold></gold> <yellow>{player}</yellow> выстоял все <aqua>{max_rounds}</aqua> раундов на арене <light_purple>{arena}</light_purple>!"
   winners-multiple: "<gold><bold>★ ЧЕМПИОНЫ COLOR SHUFFLE! ★</bold></gold> Все <yellow>{max_rounds}</yellow> раундов на арене <light_purple>{arena}</light_purple> пройдены! Победители: <aqua>{players}</aqua>!"
+  command-blocked: "<red>Эта команда запрещена во время игры! Чтобы выйти, введите <yellow>/csh leave</yellow>.</red>"
+  teleport-blocked: "<red>Телепортация на активную арену или к игроку в матче запрещена!</red>"
 
 bossbar:
   waiting: "<yellow>Ожидание игроков ({count}/{min})...</yellow>"
