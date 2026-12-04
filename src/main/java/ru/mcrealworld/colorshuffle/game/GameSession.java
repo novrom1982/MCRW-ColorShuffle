@@ -42,6 +42,8 @@ public class GameSession {
     private int phaseTicksTotal = 1;
     private boolean waitingNextRound = false;
 
+    private final Set<UUID> fullClearWinners = new HashSet<>();
+
     public GameSession(MCRWColorShuffle plugin, Arena arena) {
         this.plugin = plugin;
         this.arena = arena;
@@ -103,7 +105,7 @@ public class GameSession {
 
         PlayerSnapshot snapshot = snapshots.remove(uuid);
         if (snapshot != null) {
-            snapshot.restore(player, arena.getLobbyLocation());
+            snapshot.restore(player, null);
         }
 
         if (!silent && wasAlive) {
@@ -164,9 +166,12 @@ public class GameSession {
             countdownSeconds--;
         }, 0L, 20L);
     }
+    private boolean soloMode = false;
+
     private void startGame() {
         state = ArenaState.RUNNING;
         roundNumber = 0;
+        this.soloMode = (alivePlayers.size() == 1);
         arena.backupFloor();
         plugin.getArenaManager().updateSigns(arena);
 
@@ -259,7 +264,10 @@ public class GameSession {
             bossBar.progress(progress);
 
             if (phaseTicksRemaining <= 0) {
-                if (!checkWinCondition()) {
+                int maxRounds = plugin.getConfig().getInt("game.max-rounds", 20);
+                if (maxRounds > 0 && roundNumber >= maxRounds && !alivePlayers.isEmpty()) {
+                    completeMaxRoundsVictory(maxRounds);
+                } else if (!checkWinCondition()) {
                     beginNextRound();
                 }
             }
@@ -297,7 +305,7 @@ public class GameSession {
             player.hideBossBar(bossBar);
             PlayerSnapshot snap = snapshots.remove(uuid);
             if (snap != null) {
-                snap.restore(player, arena.getLobbyLocation());
+                snap.restore(player, null);
             }
         } else {
             spectators.add(uuid);
@@ -310,7 +318,8 @@ public class GameSession {
     }
     private boolean checkWinCondition() {
         if (state != ArenaState.RUNNING) return true;
-        if (alivePlayers.size() > 1) return false;
+        if (soloMode && alivePlayers.size() == 1) return false;
+        if (!soloMode && alivePlayers.size() > 1) return false;
 
         state = ArenaState.ENDING;
         cancelTask();
@@ -322,26 +331,12 @@ public class GameSession {
             int rounds = playerRounds.getOrDefault(winnerId, roundNumber);
 
             if (winner != null) {
-                PlayerStats st = plugin.getStatsManager().getOrCreate(winnerId, winner.getName());
-                st.addWin();
-                st.addRounds(rounds);
-
+                rewardAndCelebrateWinner(winner, rounds);
                 broadcast("game.winner", Map.of(
                         "player", winner.getName(),
                         "arena", arena.getName(),
                         "rounds", String.valueOf(rounds)
                 ));
-
-                double winReward = plugin.getConfig().getDouble("economy.win-reward", 150.0);
-                double perRound = plugin.getConfig().getDouble("economy.per-round-reward", 5.0);
-                double total = winReward + (rounds * perRound);
-                if (total > 0 && plugin.getVaultHook().isEnabled()) {
-                    plugin.getVaultHook().deposit(winner, total);
-                    plugin.getMessageManager().send(winner, "game.reward-win",
-                            Map.of("amount", plugin.getVaultHook().formatAmount(total)));
-                }
-
-                spawnVictoryFireworks(winner.getLocation());
             }
         } else {
             broadcast("game.draw");
@@ -355,6 +350,58 @@ public class GameSession {
         return true;
     }
 
+    private void completeMaxRoundsVictory(int maxRounds) {
+        state = ArenaState.ENDING;
+        cancelTask();
+        powerupManager.clearAll();
+
+        List<String> winnerNames = new ArrayList<>();
+        for (UUID winnerId : alivePlayers) {
+            Player winner = Bukkit.getPlayer(winnerId);
+            fullClearWinners.add(winnerId);
+            int rounds = playerRounds.getOrDefault(winnerId, maxRounds);
+            if (winner != null) {
+                winnerNames.add(winner.getName());
+                rewardAndCelebrateWinner(winner, rounds);
+            }
+        }
+
+        if (winnerNames.size() == 1) {
+            broadcast("game.winner", Map.of(
+                    "player", winnerNames.get(0),
+                    "arena", arena.getName(),
+                    "rounds", String.valueOf(maxRounds)
+            ));
+        } else {
+            broadcast("game.winners-multiple", Map.of(
+                    "max_rounds", String.valueOf(maxRounds),
+                    "players", String.join(", ", winnerNames)
+            ));
+        }
+
+        plugin.getStatsManager().saveStats();
+        if (plugin.getHologramHook() != null) {
+            plugin.getHologramHook().updateHologram();
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, this::finishAndReset, 80L);
+    }
+
+    private void rewardAndCelebrateWinner(Player winner, int rounds) {
+        PlayerStats st = plugin.getStatsManager().getOrCreate(winner.getUniqueId(), winner.getName());
+        st.addWin();
+        st.addRounds(rounds);
+
+        double winReward = plugin.getConfig().getDouble("economy.win-reward", 150.0);
+        double perRound = plugin.getConfig().getDouble("economy.per-round-reward", 5.0);
+        double total = winReward + (rounds * perRound);
+        if (total > 0 && plugin.getVaultHook().isEnabled()) {
+            plugin.getVaultHook().deposit(winner, total);
+            plugin.getMessageManager().send(winner, "game.reward-win",
+                    Map.of("amount", plugin.getVaultHook().formatAmount(total)));
+        }
+        spawnVictoryFireworks(winner.getLocation());
+    }
+
     private void finishAndReset() {
         Set<UUID> all = new HashSet<>(snapshots.keySet());
         for (UUID uuid : all) {
@@ -363,7 +410,10 @@ public class GameSession {
                 p.hideBossBar(bossBar);
                 PlayerSnapshot snap = snapshots.get(uuid);
                 if (snap != null) {
-                    snap.restore(p, arena.getLobbyLocation());
+                    snap.restore(p, null);
+                    if (fullClearWinners.contains(uuid)) {
+                        giveCompletionItemReward(p);
+                    }
                 }
             }
         }
@@ -385,6 +435,7 @@ public class GameSession {
         arena.setActiveSession(null);
         state = ArenaState.WAITING;
         plugin.getArenaManager().updateSigns(arena);
+        fullClearWinners.clear();
     }
 
     private void giveTargetColorToHotbar(DyeColor color) {
@@ -503,6 +554,26 @@ public class GameSession {
             mainTask.cancel();
             mainTask = null;
         }
+    }
+
+    private void giveCompletionItemReward(Player player) {
+        if (!plugin.getConfig().getBoolean("item-reward.enabled", true)) return;
+        String matName = plugin.getConfig().getString("item-reward.material", "DIAMOND");
+        int amount = Math.max(1, plugin.getConfig().getInt("item-reward.amount", 3));
+
+        Material mat = Material.matchMaterial(matName.toUpperCase());
+        if (mat == null || mat.isAir()) mat = Material.DIAMOND;
+
+        ItemStack reward = new ItemStack(mat, amount);
+        Map<Integer, ItemStack> leftover = player.getInventory().addItem(reward);
+        for (ItemStack drop : leftover.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), drop);
+        }
+
+        plugin.getMessageManager().send(player, "game.item-reward", Map.of(
+                "amount", String.valueOf(amount),
+                "item", mat.name()
+        ));
     }
 
     public Arena getArena() { return arena; }

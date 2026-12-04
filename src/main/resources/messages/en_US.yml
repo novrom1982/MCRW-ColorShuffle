@@ -41,6 +41,8 @@ game:
   reward-rounds: "<green>Survival bonus ({rounds} rounds): <gold>+{amount}</gold></green>"
   fee-paid: "<gray>Entry fee paid: <gold>{amount}</gold></gray>"
   not-enough-money: "<red>Not enough money to join (requires <gold>{amount}</gold>).</red>"
+  winners-multiple: "<gold><bold>★ VICTORY! ★</bold></gold> All <yellow>{max_rounds}</yellow> rounds survived! Winners: <aqua>{players}</aqua>!"
+  item-reward: "<green>For surviving all rounds, you received: <aqua>{amount}x {item}</aqua>!</green>"
 
 bossbar:
   waiting: "<yellow>Waiting for players ({count}/{min})...</yellow>"

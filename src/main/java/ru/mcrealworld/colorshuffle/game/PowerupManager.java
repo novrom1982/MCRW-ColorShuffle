@@ -85,13 +85,15 @@ public class PowerupManager {
             stack.setItemMeta(meta);
         }
 
-        Item item = loc.getWorld().dropItem(loc, stack);
-        item.setVelocity(new Vector(0, 0.1, 0));
-        item.setGravity(false);
-        item.setGlowing(true);
-        item.setUnlimitedLifetime(true);
-        item.customName(Component.text("✦ БОНУС ✦"));
-        item.setCustomNameVisible(true);
+        Item item = loc.getWorld().dropItem(loc, stack, dropped -> {
+            dropped.setVelocity(new Vector(0, 0, 0));
+            dropped.setGravity(false);
+            dropped.setGlowing(true);
+            dropped.setUnlimitedLifetime(true);
+            dropped.setPickupDelay(0);
+            dropped.customName(plugin.getMessageManager().parseRaw("<light_purple><bold>✦ БОНУС ✦</bold></light_purple>"));
+            dropped.setCustomNameVisible(true);
+        });
         spawnedEntities.add(item);
     }
 

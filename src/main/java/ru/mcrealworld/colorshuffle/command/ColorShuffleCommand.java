@@ -50,6 +50,8 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             case "mode" -> handleMode(sender, args);
             case "toggle" -> handleToggle(sender, args);
             case "delete" -> handleDelete(sender, args);
+            case "setholo" -> handleSetHolo(sender);
+            case "delholo" -> handleDelHolo(sender);
             case "reload" -> handleReload(sender);
             default -> {
                 for (String line : plugin.getMessageManager().getStringList("help")) {
@@ -373,12 +375,12 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             }
             return subs.stream().filter(s -> s.startsWith(args[0].toLowerCase())).collect(Collectors.toList());
         }
-        if (args.length == 2 && !args[0].equalsIgnoreCase("create") && !args[0].equalsIgnoreCase("generate")) {
-            return plugin.getArenaManager().getArenas().stream()
-                    .map(Arena::getName)
-                    .filter(n -> n.toLowerCase().startsWith(args[1].toLowerCase()))
-                    .collect(Collectors.toList());
-        }
+            if (args.length == 2 && List.of("join", "setlobby", "setspawn", "setfloor1", "setfloor2", "setfall", "mode", "toggle", "delete").contains(args[0].toLowerCase())) {
+                return plugin.getArenaManager().getArenas().stream()
+                        .map(Arena::getName)
+                        .filter(n -> n.toLowerCase().startsWith(args[1].toLowerCase()))
+                        .collect(Collectors.toList());
+            }
         if (args.length == 3 && args[0].equalsIgnoreCase("mode")) {
             return List.of("ice", "solid");
         }

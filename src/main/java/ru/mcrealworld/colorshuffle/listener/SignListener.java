@@ -26,7 +26,7 @@ public class SignListener implements Listener {
     @EventHandler
     public void onSignChange(SignChangeEvent event) {
         String line0 = PlainTextComponentSerializer.plainText().serialize(event.line(0)).trim();
-        if (!line0.equalsIgnoreCase("[ColorShuffle]") && !line0.equalsIgnoreCase("[CS]")) return;
+        if (!line0.equalsIgnoreCase("[ColorShuffle]") && !line0.equalsIgnoreCase("[CSH]")) return;
 
         Player player = event.getPlayer();
         if (!player.hasPermission("colorshuffle.sign.create") && !player.hasPermission("colorshuffle.admin")) {

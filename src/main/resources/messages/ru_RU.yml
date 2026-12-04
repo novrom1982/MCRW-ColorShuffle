@@ -41,6 +41,8 @@ game:
   reward-rounds: "<green>Бонус за выживание ({rounds} раунд.): <gold>+{amount}</gold></green>"
   fee-paid: "<gray>Списан взнос за участие: <gold>{amount}</gold></gray>"
   not-enough-money: "<red>Недостаточно средств для входа (нужно <gold>{amount}</gold>).</red>"
+  winners-multiple: "<gold><bold>★ ПОБЕДА! ★</bold></gold> Все <yellow>{max_rounds}</yellow> раундов пройдены! Победители: <aqua>{players}</aqua>!"
+  item-reward: "<green>За полное прохождение всех раундов вы получили: <aqua>{amount}x {item}</aqua>!</green>"
 
 bossbar:
   waiting: "<yellow>Ожидание игроков ({count}/{min})...</yellow>"

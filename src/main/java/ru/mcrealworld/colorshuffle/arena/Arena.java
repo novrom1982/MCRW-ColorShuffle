@@ -111,22 +111,28 @@ public class Arena {
         if (iceMat == null || !iceMat.isBlock()) iceMat = Material.PACKED_ICE;
 
         String family = plugin.getConfig().getString("game.solid-block-family", "WOOL").toUpperCase();
+        int tileSize = Math.max(1, Math.min(6, plugin.getConfig().getInt("game.tile-size", 2)));
 
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
+        for (int x = minX; x <= maxX; x += tileSize) {
+            for (int z = minZ; z <= maxZ; z += tileSize) {
                 DyeColor chosen = palette.get(random.nextInt(palette.size()));
-                Block base = world.getBlockAt(x, y, z);
-                Block above = world.getBlockAt(x, y + 1, z);
 
-                if (floorMode == FloorMode.CARPET_OVER_ICE) {
-                    base.setType(iceMat, false);
-                    Material carpet = Material.matchMaterial(chosen.name() + "_CARPET");
-                    above.setType(carpet != null ? carpet : Material.WHITE_CARPET, false);
-                } else {
-                    Material blockMat = resolveSolidMaterial(chosen, family);
-                    base.setType(blockMat, false);
-                    if (!above.getType().isAir()) {
-                        above.setType(Material.AIR, false);
+                for (int dx = 0; dx < tileSize && (x + dx) <= maxX; dx++) {
+                    for (int dz = 0; dz < tileSize && (z + dz) <= maxZ; dz++) {
+                        Block base = world.getBlockAt(x + dx, y, z + dz);
+                        Block above = world.getBlockAt(x + dx, y + 1, z + dz);
+
+                        if (floorMode == FloorMode.CARPET_OVER_ICE) {
+                            base.setType(iceMat, false);
+                            Material carpet = Material.matchMaterial(chosen.name() + "_CARPET");
+                            above.setType(carpet != null ? carpet : Material.WHITE_CARPET, false);
+                        } else {
+                            Material blockMat = resolveSolidMaterial(chosen, family);
+                            base.setType(blockMat, false);
+                            if (!above.getType().isAir()) {
+                                above.setType(Material.AIR, false);
+                            }
+                        }
                     }
                 }
             }

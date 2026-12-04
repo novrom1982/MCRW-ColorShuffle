@@ -31,14 +31,24 @@ public class GameListener implements Listener {
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         GameSession session = plugin.getArenaManager().getPlayerSession(player.getUniqueId());
-        if (session == null || session.getState() != ArenaState.RUNNING) return;
-        if (!session.isAlive(player.getUniqueId())) return;
+        if (session == null || event.getTo() == null) return;
+
+        // Ограничиваем полёт зрителей (SPECTATOR), чтобы они не улетали за пределы арены
+        if (!session.isAlive(player.getUniqueId())) {
+            if (!session.getArena().isInsideArenaRegion(event.getTo(), 4)) {
+                player.teleport(session.getArena().getSpawnLocation().clone().add(0, 7, 0));
+            }
+            return;
+        }
+
+        if (session.getState() != ArenaState.RUNNING) return;
 
         Double fallY = session.getArena().getFallY();
-        if (fallY != null && event.getTo() != null && event.getTo().getY() <= fallY) {
+        if (fallY != null && event.getTo().getY() <= fallY) {
             session.eliminatePlayer(player);
         }
     }
+
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityDamage(EntityDamageEvent event) {
