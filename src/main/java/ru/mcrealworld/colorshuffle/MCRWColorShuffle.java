@@ -20,6 +20,7 @@ public final class MCRWColorShuffle extends JavaPlugin {
     private StatsManager statsManager;
     private ArenaManager arenaManager;
     private VaultHook vaultHook;
+    private DecentHologramsHook hologramHook;
 
     @Override
     public void onEnable() {
@@ -30,6 +31,7 @@ public final class MCRWColorShuffle extends JavaPlugin {
         this.statsManager = new StatsManager(this);
         this.vaultHook = new VaultHook(this);
         this.arenaManager = new ArenaManager(this);
+        this.hologramHook = new DecentHologramsHook(this);
 
         // Регистрация команд
         ColorShuffleCommand commandExecutor = new ColorShuffleCommand(this);
@@ -89,5 +91,9 @@ public final class MCRWColorShuffle extends JavaPlugin {
 
     public VaultHook getVaultHook() {
         return vaultHook;
+    }
+
+    public DecentHologramsHook getHologramHook() { 
+        return hologramHook; 
     }
 }
