@@ -331,6 +331,36 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
         plugin.getMessageManager().send(sender, "general.reloaded");
     }
 
+    private void handleSetHolo(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.getMessageManager().send(sender, "general.player-only");
+            return;
+        }
+        if (!player.hasPermission("colorshuffle.admin")) {
+            plugin.getMessageManager().send(player, "general.no-permission");
+            return;
+        }
+        if (plugin.getHologramHook() == null || !plugin.getHologramHook().isAvailable()) {
+            plugin.getMessageManager().send(player, "hologram.not-found");
+            return;
+        }
+        // Ставим на уровне глаз игрока (+1.8 блока), чтобы голограмма не уходила в пол
+        plugin.getHologramHook().setHologram(player.getLocation().add(0, 1.8, 0));
+        plugin.getMessageManager().send(player, "hologram.set");
+    }
+
+    private void handleDelHolo(CommandSender sender) {
+        if (!sender.hasPermission("colorshuffle.admin")) {
+            plugin.getMessageManager().send(sender, "general.no-permission");
+            return;
+        }
+        if (plugin.getHologramHook() != null && plugin.getHologramHook().removeHologram()) {
+            plugin.getMessageManager().send(sender, "hologram.removed");
+        } else {
+            plugin.getMessageManager().send(sender, "hologram.not-found");
+        }
+    }
+
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
@@ -339,7 +369,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
                 subs.addAll(List.of("create", "setlobby", "setspawn", "setfloor1", "setfloor2", "setfall", "mode"));
             }
             if (sender.hasPermission("colorshuffle.admin")) {
-                subs.addAll(List.of("generate", "toggle", "delete", "reload"));
+                subs.addAll(List.of("generate", "toggle", "delete", "setholo", "delholo", "reload"));
             }
             return subs.stream().filter(s -> s.startsWith(args[0].toLowerCase())).collect(Collectors.toList());
         }
