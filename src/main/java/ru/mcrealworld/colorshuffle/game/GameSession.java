@@ -195,21 +195,47 @@ public class GameSession {
         waitingNextRound = false;
         powerupManager.clearAll();
 
-        List<DyeColor> allColors = new ArrayList<>(Arrays.asList(DyeColor.values()));
-        Collections.shuffle(allColors);
-        int paletteSize = Math.max(3, 16 - (roundNumber - 1));
-        currentPalette = allColors.subList(0, paletteSize);
+        int maxRounds = plugin.getConfig().getInt("game.max-rounds", 20);
+        int scaleSpan = maxRounds > 1 ? (maxRounds - 1) : 24;
+        double progress = Math.min(1.0, Math.max(0.0, (double) (roundNumber - 1) / scaleSpan));
+
+        // Берём все цвета КРОМЕ БЕЛОГО (белый выступает как фоновый цвет-ловушка, который всегда проваливается)
+        List<DyeColor> activeColors = new ArrayList<>();
+        for (DyeColor color : DyeColor.values()) {
+            if (color != DyeColor.WHITE) {
+                activeColors.add(color);
+            }
+        }
+        Collections.shuffle(activeColors);
+
+        // Пропорционально распределяем сужение палитры на все раунды (от 15 до 2 активных цветов)
+        int maxActive = activeColors.size(); // 15
+        int minActive = 2;
+        int activeCount = (int) Math.round(maxActive - (maxActive - minActive) * progress);
+        activeCount = Math.max(minActive, Math.min(maxActive, activeCount));
+
+        List<DyeColor> chosenActive = new ArrayList<>(activeColors.subList(0, activeCount));
+
+        currentPalette = new ArrayList<>(maxActive);
+        for (int i = 0; i < maxActive; i++) {
+            if (i < chosenActive.size()) {
+                currentPalette.add(chosenActive.get(i));
+            } else {
+                currentPalette.add(DyeColor.WHITE);
+            }
+        }
 
         arena.paintFloor(currentPalette, plugin);
-        currentTargetColor = currentPalette.get(new Random().nextInt(currentPalette.size()));
+        currentTargetColor = chosenActive.get(new Random().nextInt(chosenActive.size()));
 
         giveTargetColorToHotbar(currentTargetColor);
         powerupManager.trySpawnForRound(arena, this);
 
+        // Пропорционально распределяем уменьшение времени от initial-round-time до min-round-time
         double initialTime = plugin.getConfig().getDouble("game.initial-round-time", 6.0);
-        double decrement = plugin.getConfig().getDouble("game.round-time-decrement", 0.35);
         double minTime = plugin.getConfig().getDouble("game.min-round-time", 1.8);
-        double roundSeconds = Math.max(minTime, initialTime - (roundNumber - 1) * decrement);
+        double roundSeconds = initialTime - (initialTime - minTime) * progress;
+        roundSeconds = Math.max(minTime, roundSeconds);
 
         phaseTicksTotal = Math.max(10, (int) Math.round(roundSeconds * 20.0));
         phaseTicksRemaining = phaseTicksTotal;
@@ -221,6 +247,7 @@ public class GameSession {
         ));
         playSoundToAll(Sound.BLOCK_NOTE_BLOCK_PLING, 1.3f);
     }
+
 
     private void tickGame() {
         if (state != ArenaState.RUNNING) return;
