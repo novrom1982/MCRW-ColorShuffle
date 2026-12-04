@@ -1,0 +1,27 @@
+name: MCRW-ColorShuffle
+version: '${project.version}'
+main: ru.mcrealworld.colorshuffle.MCRWColorShuffle
+api-version: '1.21'
+authors: [novrom1982]
+description: Color Shuffle / Block Party minigame for MC Real World
+softdepend: [Vault, PlaceholderAPI]
+
+commands:
+  colorshuffle:
+    description: Main command for MCRW-ColorShuffle
+    aliases: [cs, shuffle]
+    usage: /cs help
+
+permissions:
+  colorshuffle.play:
+    description: Allows joining and playing ColorShuffle arenas
+    default: true
+  colorshuffle.sign.create:
+    description: Allows creating [ColorShuffle] join signs
+    default: true
+  colorshuffle.player.create:
+    description: Allows players to create their own arenas (Survival mode)
+    default: op
+  colorshuffle.admin:
+    description: Full administrative access to MCRW-ColorShuffle
+    default: op
