@@ -104,3 +104,15 @@ help:
   - "<yellow>/cs toggle <arena></yellow> <gray>— enable/disable arena</gray>"
   - "<yellow>/cs delete <arena></yellow> <gray>— delete arena</gray>"
   - "<yellow>/cs reload</yellow> <gray>— reload configs</gray>"
+  - "<yellow>/cs setholo</yellow> <gray>— place Top-10 hologram</gray>"
+  - "<yellow>/cs delholo</yellow> <gray>— remove Top-10 hologram</gray>"
+
+hologram:
+  header: "<gradient:#ff55ff:#55ffff><bold>★ COLOR SHUFFLE TOP 10 ★</bold></gradient>"
+  entry: "<gold>#{rank}</gold> <yellow>{player}</yellow> <gray>— Wins: <green>{wins}</green> <dark_gray>(</dark_gray><aqua>{rounds} r.</aqua><dark_gray>)</dark_gray></gray>"
+  empty: "<gray>No matches played yet</gray>"
+  footer: "<dark_gray>Updates automatically after each game</dark_gray>"
+  set: "<green>Top-10 leaderboard hologram placed at your location!</green>"
+  removed: "<yellow>Top-10 leaderboard hologram removed.</yellow>"
+  not-found: "<red>No hologram is set or DecentHolograms is not installed.</red>"
+
