@@ -9,8 +9,8 @@ softdepend: [Vault, PlaceholderAPI, DecentHolograms]
 commands:
   colorshuffle:
     description: Main command for MCRW-ColorShuffle
-    aliases: [cs, shuffle]
-    usage: /cs help
+    aliases: [csh, shuffle]
+    usage: /csh help
 
 permissions:
   colorshuffle.play:

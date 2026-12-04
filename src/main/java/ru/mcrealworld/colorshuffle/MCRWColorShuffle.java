@@ -5,6 +5,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import ru.mcrealworld.colorshuffle.arena.ArenaManager;
 import ru.mcrealworld.colorshuffle.command.ColorShuffleCommand;
 import ru.mcrealworld.colorshuffle.config.MessageManager;
+import ru.mcrealworld.colorshuffle.hook.DecentHologramsHook;
 import ru.mcrealworld.colorshuffle.hook.PlaceholderHook;
 import ru.mcrealworld.colorshuffle.hook.VaultHook;
 import ru.mcrealworld.colorshuffle.listener.ArenaProtectionListener;
@@ -71,7 +72,6 @@ public final class MCRWColorShuffle extends JavaPlugin {
         messageManager.reload();
         vaultHook.setup();
         arenaManager.reloadArenas();
-        }
         if (hologramHook != null) {
             hologramHook.updateHologram();
         }
@@ -97,7 +97,7 @@ public final class MCRWColorShuffle extends JavaPlugin {
         return vaultHook;
     }
 
-    public DecentHologramsHook getHologramHook() { 
-        return hologramHook; 
+    public DecentHologramsHook getHologramHook() {
+        return hologramHook;
     }
 }

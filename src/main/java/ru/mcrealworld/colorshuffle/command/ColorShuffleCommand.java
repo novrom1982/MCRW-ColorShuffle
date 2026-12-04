@@ -66,7 +66,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /cs join <арена></yellow>"));
+            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /csh join <арена></yellow>"));
             return;
         }
         if (plugin.getArenaManager().getPlayerSession(player.getUniqueId()) != null) {
@@ -151,7 +151,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /cs create <арена></yellow>"));
+            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /csh create <арена></yellow>"));
             return;
         }
         String name = args[1];
@@ -173,7 +173,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 3) {
-            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /cs generate <арена> <размер> [ice|solid]</yellow>"));
+            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /csh generate <арена> <размер> [ice|solid]</yellow>"));
             return;
         }
         String name = args[1];
@@ -205,7 +205,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /cs set" + type + " <арена></yellow>"));
+            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /csh set" + type + " <арена></yellow>"));
             return;
         }
         Arena arena = plugin.getArenaManager().getArena(args[1]);
@@ -265,7 +265,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 3) {
-            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /cs mode <арена> <ice|solid></yellow>"));
+            player.sendMessage(plugin.getMessageManager().parseRaw("<yellow>Использование: /csh mode <арена> <ice|solid></yellow>"));
             return;
         }
         Arena arena = plugin.getArenaManager().getArena(args[1]);
