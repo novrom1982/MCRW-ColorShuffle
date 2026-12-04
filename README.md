@@ -67,3 +67,5 @@ mvn clean package
 ## Лицензия
 
 Проект распространяется под лицензией [MIT](LICENSE).
+
+Разработано специально для проекта **[MC Real World](http://mcrealworld.ru)**.
