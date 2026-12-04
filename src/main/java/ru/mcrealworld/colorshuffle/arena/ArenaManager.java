@@ -146,6 +146,7 @@ public class ArenaManager {
         }
         return null;
     }
+    
     public Arena generateArena(String name, Player creator, int size, FloorMode mode) {
         Location center = creator.getLocation().getBlock().getLocation();
         World world = center.getWorld();
@@ -155,34 +156,71 @@ public class ArenaManager {
         int maxX = minX + size - 1;
         int minZ = center.getBlockZ() - half;
         int maxZ = minZ + size - 1;
+
         int floorY = center.getBlockY();
-        int pitDepth = 12;
-        int bottomY = Math.max(world.getMinHeight() + 1, floorY - pitDepth);
+        int bottomY = Math.max(world.getMinHeight() + 1, floorY - 12);
+        int galleryY = floorY + 5;
+        int roofY = floorY + 11;
 
-        for (int x = minX - 1; x <= maxX + 1; x++) {
-            for (int z = minZ - 1; z <= maxZ + 1; z++) {
-                boolean isBorder = (x == minX - 1 || x == maxX + 1 || z == minZ - 1 || z == maxZ + 1);
-                for (int y = bottomY; y <= floorY + 5; y++) {
+        // Внешний периметр здания (+3 блока от танцпола под смотровую галерею и стены)
+        int outerMinX = minX - 3;
+        int outerMaxX = maxX + 3;
+        int outerMinZ = minZ - 3;
+        int outerMaxZ = maxZ + 3;
+
+        for (int x = outerMinX; x <= outerMaxX; x++) {
+            for (int z = outerMinZ; z <= outerMaxZ; z++) {
+                boolean isOuterWall = (x == outerMinX || x == outerMaxX || z == outerMinZ || z == outerMaxZ);
+                boolean isInnerPitWall = (x == minX - 1 || x == maxX + 1 || z == minZ - 1 || z == maxZ + 1)
+                        && (x >= minX - 1 && x <= maxX + 1 && z >= minZ - 1 && z <= maxZ + 1);
+                boolean isGalleryRing = !isOuterWall
+                        && (x < minX - 1 || x > maxX + 1 || z < minZ - 1 || z > maxZ + 1);
+
+                for (int y = bottomY; y <= roofY; y++) {
                     Block b = world.getBlockAt(x, y, z);
-                    if (y == bottomY) {
-                        b.setType(Material.BLACK_CONCRETE, false);
-                    } else if (isBorder && y <= floorY + 2) {
-                        b.setType(y <= floorY ? Material.BLACK_CONCRETE : Material.BARRIER, false);
-                    } else {
-                        b.setType(Material.AIR, false);
-                    }
-                }
-            }
-        }
 
-        int lobbyZ = minZ - 4;
-        int lobbyY = floorY + 3;
-        for (int x = center.getBlockX() - 2; x <= center.getBlockX() + 2; x++) {
-            for (int z = lobbyZ - 2; z <= lobbyZ + 2; z++) {
-                world.getBlockAt(x, lobbyY, z).setType(Material.SMOOTH_QUARTZ, false);
-                for (int y = lobbyY + 1; y <= lobbyY + 3; y++) {
-                    boolean edge = (x == center.getBlockX() - 2 || x == center.getBlockX() + 2 || z == lobbyZ - 2 || z == lobbyZ + 2);
-                    world.getBlockAt(x, y, z).setType(edge && y == lobbyY + 1 ? Material.TINTED_GLASS : Material.AIR, false);
+                    // Крыша со встроенными морскими фонарями
+                    if (y == roofY) {
+                        boolean isLamp = !isOuterWall && ((x - minX) % 4 == 0) && ((z - minZ) % 4 == 0);
+                        b.setType(isLamp ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ, false);
+                        continue;
+                    }
+
+                    // Наружные герметичные стены здания
+                    if (isOuterWall) {
+                        if (y == galleryY + 2) {
+                            b.setType(Material.TINTED_GLASS, false);
+                        } else if (y >= galleryY) {
+                            b.setType(Material.SMOOTH_QUARTZ, false);
+                        } else {
+                            b.setType(Material.BLACK_CONCRETE, false);
+                        }
+                        continue;
+                    }
+
+                    // Нижняя часть здания (ниже смотровой галереи)
+                    if (y < galleryY) {
+                        if (y == bottomY) {
+                            b.setType(Material.BLACK_CONCRETE, false);
+                        } else if (isGalleryRing) {
+                            // Заполняем пространство под галереей, чтобы не было пустот
+                            b.setType(Material.BLACK_CONCRETE, false);
+                        } else if (isInnerPitWall) {
+                            b.setType(y <= floorY ? Material.BLACK_CONCRETE : Material.BARRIER, false);
+                        } else {
+                            b.setType(Material.AIR, false);
+                        }
+                        continue;
+                    }
+
+                    // Уровень смотровой галереи ожидания (лобби по кругу над ареной)
+                    if (y == galleryY) {
+                        b.setType(isGalleryRing ? Material.SMOOTH_QUARTZ : Material.AIR, false);
+                    } else if (y == galleryY + 1) {
+                        b.setType(isInnerPitWall ? Material.TINTED_GLASS : Material.AIR, false);
+                    } else {
+                        b.setType(isInnerPitWall ? Material.BARRIER : Material.AIR, false);
+                    }
                 }
             }
         }
@@ -193,7 +231,8 @@ public class ArenaManager {
         arena.setFloorPos2(new Location(world, maxX, floorY, maxZ));
         arena.setFallY((double) (floorY - 6));
         arena.setSpawnLocation(new Location(world, center.getBlockX() + 0.5, floorY + (mode == FloorMode.CARPET_OVER_ICE ? 1.2 : 1.0), center.getBlockZ() + 0.5));
-        arena.setLobbyLocation(new Location(world, center.getBlockX() + 0.5, lobbyY + 1.0, lobbyZ + 0.5, 0f, 15f));
+        // Спавн ожидания на северной стороне смотровой галереи с видом на центр танцпола
+        arena.setLobbyLocation(new Location(world, center.getBlockX() + 0.5, galleryY + 1.0, outerMinZ + 1.5, 0f, 25f));
 
         arena.paintFloor(Arrays.asList(DyeColor.values()), plugin);
         saveArenas();
