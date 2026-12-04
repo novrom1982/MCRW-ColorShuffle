@@ -4,7 +4,7 @@ main: ru.mcrealworld.colorshuffle.MCRWColorShuffle
 api-version: '1.21'
 authors: [novrom1982]
 description: Color Shuffle / Block Party minigame for MC Real World
-softdepend: [Vault, PlaceholderAPI]
+softdepend: [Vault, PlaceholderAPI, DecentHolograms]
 
 commands:
   colorshuffle:
