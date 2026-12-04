@@ -348,6 +348,9 @@ public class GameSession {
         }
 
         plugin.getStatsManager().saveStats();
+        if (plugin.getHologramHook() != null) {
+            plugin.getHologramHook().updateHologram();
+        }
         Bukkit.getScheduler().runTaskLater(plugin, this::finishAndReset, 80L);
         return true;
     }
