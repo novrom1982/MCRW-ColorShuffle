@@ -394,16 +394,16 @@ public class GameSession {
         }
 
         if (winnerNames.size() == 1) {
-            broadcast("game.winner", Map.of(
+            Bukkit.broadcast(plugin.getMessageManager().formatWithPrefix("game.champion-global", Map.of(
                     "player", winnerNames.get(0),
                     "arena", arena.getName(),
-                    "rounds", String.valueOf(maxRounds)
-            ));
+                    "max_rounds", String.valueOf(maxRounds)
+            )));
         } else {
-            broadcast("game.winners-multiple", Map.of(
+            Bukkit.broadcast(plugin.getMessageManager().formatWithPrefix("game.winners-multiple", Map.of(
                     "max_rounds", String.valueOf(maxRounds),
                     "players", String.join(", ", winnerNames)
-            ));
+            )));
         }
 
         plugin.getStatsManager().saveStats();

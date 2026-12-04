@@ -53,6 +53,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             case "setholo" -> handleSetHolo(sender);
             case "delholo" -> handleDelHolo(sender);
             case "reload" -> handleReload(sender);
+            case "undo" -> handleUndo(sender);
             default -> {
                 for (String line : plugin.getMessageManager().getStringList("help")) {
                     sender.sendMessage(plugin.getMessageManager().parseRaw(line));
@@ -320,8 +321,30 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
             plugin.getMessageManager().send(sender, "general.unknown-arena", Map.of("arena", args[1]));
             return;
         }
-        plugin.getArenaManager().deleteArena(arena.getName());
-        plugin.getMessageManager().send(sender, "arena.deleted", Map.of("arena", arena.getName()));
+        String arenaName = arena.getName();
+        boolean restored = plugin.getArenaManager().deleteArena(arenaName);
+        if (restored) {
+            plugin.getMessageManager().send(sender, "arena.deleted-restored", Map.of("arena", arenaName));
+        } else {
+            plugin.getMessageManager().send(sender, "arena.deleted", Map.of("arena", arenaName));
+        }
+    }
+
+    private void handleUndo(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.getMessageManager().send(sender, "general.player-only");
+            return;
+        }
+        if (!player.hasPermission("colorshuffle.admin")) {
+            plugin.getMessageManager().send(player, "general.no-permission");
+            return;
+        }
+        String undoneArena = plugin.getArenaManager().undoLastGeneration(player.getUniqueId());
+        if (undoneArena != null) {
+            plugin.getMessageManager().send(player, "arena.undo-success", Map.of("arena", undoneArena));
+        } else {
+            plugin.getMessageManager().send(player, "arena.undo-nothing");
+        }
     }
 
     private void handleReload(CommandSender sender) {
@@ -368,7 +391,7 @@ public class ColorShuffleCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> subs = new ArrayList<>(List.of("join", "leave", "list", "top", "help"));
             if (sender.hasPermission("colorshuffle.admin") || sender.hasPermission("colorshuffle.player.create")) {
-                subs.addAll(List.of("create", "setlobby", "setspawn", "setfloor1", "setfloor2", "setfall", "mode"));
+                subs.addAll(List.of("generate", "undo", "toggle", "delete", "setholo", "delholo", "reload"));
             }
             if (sender.hasPermission("colorshuffle.admin")) {
                 subs.addAll(List.of("generate", "toggle", "delete", "setholo", "delholo", "reload"));

@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.sign.Side;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -23,6 +24,7 @@ public class ArenaManager {
     private final MCRWColorShuffle plugin;
     private final File file;
     private final Map<String, Arena> arenas = new LinkedHashMap<>();
+    private final Map<UUID, String> lastGeneratedByPlayer = new HashMap<>();
 
     public ArenaManager(MCRWColorShuffle plugin) {
         this.plugin = plugin;
@@ -113,12 +115,26 @@ public class ArenaManager {
         return arena;
     }
 
-    public void deleteArena(String name) {
+    public boolean deleteArena(String name) {
         Arena arena = arenas.remove(name.toLowerCase());
-        if (arena != null && arena.getActiveSession() != null) {
-            arena.getActiveSession().forceStop();
+        boolean restored = false;
+        if (arena != null) {
+            if (arena.getActiveSession() != null) {
+                arena.getActiveSession().forceStop();
+            }
+            restored = arena.restoreGeneratedBuilding();
         }
         saveArenas();
+        return restored;
+    }
+
+    public String undoLastGeneration(UUID playerUuid) {
+        String lastArenaName = lastGeneratedByPlayer.remove(playerUuid);
+        if (lastArenaName == null) return null;
+        Arena arena = getArena(lastArenaName);
+        if (arena == null || !arena.hasGeneratedBackup()) return null;
+        deleteArena(lastArenaName);
+        return lastArenaName;
     }
 
     public Arena getArena(String name) {
@@ -146,7 +162,6 @@ public class ArenaManager {
         }
         return null;
     }
-    
     public Arena generateArena(String name, Player creator, int size, FloorMode mode) {
         Location center = creator.getLocation().getBlock().getLocation();
         World world = center.getWorld();
@@ -162,11 +177,12 @@ public class ArenaManager {
         int galleryY = floorY + 5;
         int roofY = floorY + 11;
 
-        // Внешний периметр здания (+3 блока от танцпола под смотровую галерею и стены)
         int outerMinX = minX - 3;
         int outerMaxX = maxX + 3;
         int outerMinZ = minZ - 3;
         int outerMaxZ = maxZ + 3;
+
+        Map<Location, BlockData> backup = new HashMap<>();
 
         for (int x = outerMinX; x <= outerMaxX; x++) {
             for (int z = outerMinZ; z <= outerMaxZ; z++) {
@@ -178,15 +194,14 @@ public class ArenaManager {
 
                 for (int y = bottomY; y <= roofY; y++) {
                     Block b = world.getBlockAt(x, y, z);
+                    backup.putIfAbsent(b.getLocation(), b.getBlockData().clone());
 
-                    // Крыша со встроенными морскими фонарями
                     if (y == roofY) {
                         boolean isLamp = !isOuterWall && ((x - minX) % 4 == 0) && ((z - minZ) % 4 == 0);
                         b.setType(isLamp ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ, false);
                         continue;
                     }
 
-                    // Наружные герметичные стены здания
                     if (isOuterWall) {
                         if (y == galleryY + 2) {
                             b.setType(Material.TINTED_GLASS, false);
@@ -198,12 +213,10 @@ public class ArenaManager {
                         continue;
                     }
 
-                    // Нижняя часть здания (ниже смотровой галереи)
                     if (y < galleryY) {
                         if (y == bottomY) {
                             b.setType(Material.BLACK_CONCRETE, false);
                         } else if (isGalleryRing) {
-                            // Заполняем пространство под галереей, чтобы не было пустот
                             b.setType(Material.BLACK_CONCRETE, false);
                         } else if (isInnerPitWall) {
                             b.setType(y <= floorY ? Material.BLACK_CONCRETE : Material.BARRIER, false);
@@ -213,7 +226,6 @@ public class ArenaManager {
                         continue;
                     }
 
-                    // Уровень смотровой галереи ожидания (лобби по кругу над ареной)
                     if (y == galleryY) {
                         b.setType(isGalleryRing ? Material.SMOOTH_QUARTZ : Material.AIR, false);
                     } else if (y == galleryY + 1) {
@@ -231,10 +243,11 @@ public class ArenaManager {
         arena.setFloorPos2(new Location(world, maxX, floorY, maxZ));
         arena.setFallY((double) (floorY - 6));
         arena.setSpawnLocation(new Location(world, center.getBlockX() + 0.5, floorY + (mode == FloorMode.CARPET_OVER_ICE ? 1.2 : 1.0), center.getBlockZ() + 0.5));
-        // Спавн ожидания на северной стороне смотровой галереи с видом на центр танцпола
         arena.setLobbyLocation(new Location(world, center.getBlockX() + 0.5, galleryY + 1.0, outerMinZ + 1.5, 0f, 25f));
 
         arena.paintFloor(Arrays.asList(DyeColor.values()), plugin);
+        arena.setGeneratedBackup(backup);
+        lastGeneratedByPlayer.put(creator.getUniqueId(), arena.getName());
         saveArenas();
         return arena;
     }

@@ -25,6 +25,9 @@ arena:
   toggled: "<green>Arena <yellow>{arena}</yellow> status: {status}.</green>"
   generated: "<green>Generated arena <yellow>{arena}</yellow> (<yellow>{size}x{size}</yellow>) ready to play!</green>"
   area-too-large: "<red>Arena floor area is too large (max {max} blocks).</red>"
+  deleted-restored: "<yellow>Arena <gold>{arena}</gold> deleted and original terrain restored!</yellow>"
+  undo-success: "<green>Generation of arena <yellow>{arena}</yellow> undone — blocks restored!</green>"
+  undo-nothing: "<red>No recent generated arena to undo (available until server restart).</red>"
 
 game:
   joined: "<yellow>{player}</yellow> <gray>joined the arena (<green>{count}</green>/<green>{max}</green>).</gray>"
@@ -41,8 +44,9 @@ game:
   reward-rounds: "<green>Survival bonus ({rounds} rounds): <gold>+{amount}</gold></green>"
   fee-paid: "<gray>Entry fee paid: <gold>{amount}</gold></gray>"
   not-enough-money: "<red>Not enough money to join (requires <gold>{amount}</gold>).</red>"
-  winners-multiple: "<gold><bold>★ VICTORY! ★</bold></gold> All <yellow>{max_rounds}</yellow> rounds survived! Winners: <aqua>{players}</aqua>!"
   item-reward: "<green>For surviving all rounds, you received: <aqua>{amount}x {item}</aqua>!</green>"
+  champion-global: "<gold><bold>★ COLOR SHUFFLE CHAMPION! ★</bold></gold> <yellow>{player}</yellow> survived all <aqua>{max_rounds}</aqua> rounds on arena <light_purple>{arena}</light_purple>!"
+  winners-multiple: "<gold><bold>★ COLOR SHUFFLE CHAMPIONS! ★</bold></gold> All <yellow>{max_rounds}</yellow> rounds on arena <light_purple>{arena}</light_purple> survived! Winners: <aqua>{players}</aqua>!"
 
 bossbar:
   waiting: "<yellow>Waiting for players ({count}/{min})...</yellow>"
@@ -108,6 +112,7 @@ help:
   - "<yellow>/csh reload</yellow> <gray>— reload configs</gray>"
   - "<yellow>/csh setholo</yellow> <gray>— place Top-10 hologram</gray>"
   - "<yellow>/csh delholo</yellow> <gray>— remove Top-10 hologram</gray>"
+  - "<yellow>/csh undo</yellow> <gray>— undo last auto-generated arena</gray>"
 
 hologram:
   header: "<gradient:#ff55ff:#55ffff><bold>★ COLOR SHUFFLE TOP 10 ★</bold></gradient>"

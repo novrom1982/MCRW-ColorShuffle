@@ -25,6 +25,9 @@ arena:
   toggled: "<green>Статус арены <yellow>{arena}</yellow>: {status}.</green>"
   generated: "<green>Сгенерирована новая арена <yellow>{arena}</yellow> размером <yellow>{size}x{size}</yellow> и полностью готова к игре!</green>"
   area-too-large: "<red>Площадь арены слишком велика (максимум {max} блоков).</red>"
+  deleted-restored: "<yellow>Арена <gold>{arena}</gold> удалена, а исходный ландшафт восстановлен!</yellow>"
+  undo-success: "<green>Генерация арены <yellow>{arena}</yellow> отменена — блоки возвращены в исходное состояние!</green>"
+  undo-nothing: "<red>Нет недавней сгенерированной арены для отмены (откат доступен до перезагрузки сервера).</red>"
 
 game:
   joined: "<yellow>{player}</yellow> <gray>присоединился к арене (<green>{count}</green>/<green>{max}</green>).</gray>"
@@ -41,8 +44,9 @@ game:
   reward-rounds: "<green>Бонус за выживание ({rounds} раунд.): <gold>+{amount}</gold></green>"
   fee-paid: "<gray>Списан взнос за участие: <gold>{amount}</gold></gray>"
   not-enough-money: "<red>Недостаточно средств для входа (нужно <gold>{amount}</gold>).</red>"
-  winners-multiple: "<gold><bold>★ ПОБЕДА! ★</bold></gold> Все <yellow>{max_rounds}</yellow> раундов пройдены! Победители: <aqua>{players}</aqua>!"
   item-reward: "<green>За полное прохождение всех раундов вы получили: <aqua>{amount}x {item}</aqua>!</green>"
+  champion-global: "<gold><bold>★ ЧЕМПИОН COLOR SHUFFLE! ★</bold></gold> <yellow>{player}</yellow> выстоял все <aqua>{max_rounds}</aqua> раундов на арене <light_purple>{arena}</light_purple>!"
+  winners-multiple: "<gold><bold>★ ЧЕМПИОНЫ COLOR SHUFFLE! ★</bold></gold> Все <yellow>{max_rounds}</yellow> раундов на арене <light_purple>{arena}</light_purple> пройдены! Победители: <aqua>{players}</aqua>!"
 
 bossbar:
   waiting: "<yellow>Ожидание игроков ({count}/{min})...</yellow>"
@@ -108,6 +112,7 @@ help:
   - "<yellow>/csh reload</yellow> <gray>— перезагрузить конфиги</gray>"
   - "<yellow>/csh setholo</yellow> <gray>— установить голограмму Топ-10</gray>"
   - "<yellow>/csh delholo</yellow> <gray>— удалить голограмму Топ-10</gray>"
+  - "<yellow>/csh undo</yellow> <gray>— отменить последнюю авто-генерацию арены (как //undo)</gray>"
 
 hologram:
   header: "<gradient:#ff55ff:#55ffff><bold>★ ТОП-10 COLOR SHUFFLE ★</bold></gradient>"

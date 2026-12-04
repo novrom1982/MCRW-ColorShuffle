@@ -30,6 +30,27 @@ public class Arena {
     private final Map<Location, BlockData> originalBlocks = new HashMap<>();
     private GameSession activeSession;
 
+    private final Map<Location, BlockData> generatedBackup = new HashMap<>();
+
+    public void setGeneratedBackup(Map<Location, BlockData> backup) {
+        this.generatedBackup.clear();
+        this.generatedBackup.putAll(backup);
+    }
+
+    public boolean hasGeneratedBackup() {
+        return !generatedBackup.isEmpty();
+    }
+
+    public boolean restoreGeneratedBuilding() {
+        if (generatedBackup.isEmpty()) return false;
+        for (Map.Entry<Location, BlockData> entry : generatedBackup.entrySet()) {
+            Block block = entry.getKey().getBlock();
+            block.setBlockData(entry.getValue(), false);
+        }
+        generatedBackup.clear();
+        return true;
+    }
+
     public Arena(String name, FloorMode defaultFloorMode, int minPlayers, int maxPlayers) {
         this.name = name;
         this.floorMode = defaultFloorMode;
