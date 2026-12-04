@@ -71,6 +71,10 @@ public final class MCRWColorShuffle extends JavaPlugin {
         messageManager.reload();
         vaultHook.setup();
         arenaManager.reloadArenas();
+        }
+        if (hologramHook != null) {
+            hologramHook.updateHologram();
+        }
     }
 
     public static MCRWColorShuffle getInstance() {
